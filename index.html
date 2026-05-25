@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Astronomy Study - AS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00d4ff;
+            --secondary: #6e00ff;
+            --bg: #050510;
+            --glass: rgba(255, 255, 255, 0.1);
+            --border: rgba(0, 212, 255, 0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; }
+        body {
+            background-color: var(--bg);
+            color: #fff;
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Utils */
+        .hidden { display: none !important; }
+        .fade-in { animation: fadeIn 1s forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Intro Blackhole */
+        #intro-screen {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .blackhole {
+            width: 200px;
+            height: 200px;
+            background: #000;
+            border-radius: 50%;
+            box-shadow: 0 0 60px 20px #fff, 0 0 100px 40px var(--secondary), 0 0 150px 60px var(--primary);
+            position: relative;
+            animation: pulse 4s infinite alternate;
+        }
+
+        .blackhole::after {
+            content: '';
+            position: absolute;
+            inset: -20px;
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            animation: rotate 10s linear infinite;
+        }
+
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes pulse { 0% { transform: scale(0.9); opacity: 0.8; } 100% { transform: scale(1.1); opacity: 1; } }
+
+        .intro-text {
+            margin-top: 50px;
+            text-align: center;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .intro-text h1 {
+            font-size: 3rem;
+            letter-spacing: 10px;
+            text-transform: uppercase;
+            background: linear-gradient(to right, #fff, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            opacity: 0;
+            animation: textShow 2s forwards 1s;
+        }
+
+        .intro-text p {
+            letter-spacing: 5px;
+            color: var(--primary);
+            opacity: 0;
+            animation: textShow 2s forwards 2.5s;
+        }
+
+        @keyframes textShow { to { opacity: 1; } }
+
+        /* Background Particle Canvas */
+        #canvas-bg {
+            position: fixed;
+            top: 0; left: 0; z-index: -1;
+        }
+
+        /* Admin Trigger */
+        .admin-nav {
+            position: fixed;
+            top: 20px; right: 20px;
+            z-index: 900;
+        }
+
+        .admin-btn {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            color: var(--primary);
+            padding: 8px 15px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            font-family: 'Orbitron';
+            font-size: 0.8rem;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 600px;
+            margin: 80px auto;
+            padding: 30px;
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.1);
+        }
+
+        h2 { font-family: 'Orbitron'; color: var(--primary); margin-bottom: 25px; text-align: center; }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid var(--border);
+            color: #fff;
+            border-radius: 5px;
+        }
+
+        button.action-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, var(--secondary), var(--primary));
+            border: none;
+            color: white;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.3s;
+            clip-path: polygon(5% 0, 100% 0, 95% 100%, 0 100%);
+        }
+
+        button.action-btn:hover {
+            filter: brightness(1.2);
+            letter-spacing: 2px;
+        }
+
+        /* Info Display */
+        .info-card {
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .info-card h3 { color: var(--primary); margin-bottom: 10px; font-family: 'Orbitron'; }
+        
+        .join-link {
+            display: block;
+            text-align: center;
+            padding: 20px;
+            margin-top: 20px;
+            color: var(--primary);
+            text-decoration: none;
+            border: 2px dashed var(--primary);
+            font-size: 1.5rem;
+            animation: glow 2s infinite;
+        }
+
+        @keyframes glow { 0%, 100% { box-shadow: 0 0 5px var(--primary); } 50% { box-shadow: 0 0 20px var(--primary); } }
+
+        /* Footer */
+        .footer-tag {
+            text-align: center;
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.4);
+            margin-top: 30px;
+            letter-spacing: 2px;
+        }
+
+        /* Admin Panel */
+        #admin-panel {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.95);
+            z-index: 2000;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        .admin-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .admin-box {
+            background: #111;
+            padding: 20px;
+            border: 1px solid #333;
+        }
+
+        .user-list-item {
+            padding: 10px;
+            border-bottom: 1px solid #222;
+            font-size: 0.9rem;
+        }
+
+        .close-admin {
+            float: right;
+            color: red;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas-bg"></canvas>
+
+    <!-- Intro -->
+    <div id="intro-screen">
+        <div class="blackhole"></div>
+        <div class="intro-text">
+            <h1>Welcome to AS</h1>
+            <p>ASTRONOMY STUDY</p>
+        </div>
+    </div>
+
+    <div class="admin-nav">
+        <button class="admin-btn" onclick="openAdmin()">ADMIN MENU</button>
+    </div>
+
+    <!-- Registration Section -->
+    <div id="reg-section" class="container hidden">
+        <h2>COMMUNITY ACCESS</h2>
+        <form id="regForm">
+            <input type="text" id="name" placeholder="Nama Lengkap" required>
+            <input type="number" id="age" placeholder="Umur" required>
+            <input type="text" id="city" placeholder="Kota" required>
+            <input type="text" id="object" placeholder="Objek Astronomi Kesukaan" required>
+            <input type="text" id="subject" placeholder="Mata Pelajaran Favorit" required>
+            <textarea id="goal" placeholder="Tujuan Memasuki Komunitas" rows="3" required></textarea>
+            <button type="submit" class="action-btn">Initialize Connection</button>
+        </form>
+        <p class="footer-tag">website by.ryneford</p>
+    </div>
+
+    <!-- Description Section -->
+    <div id="desc-section" class="container hidden">
+        <div class="info-card">
+            <h3 id="display-struct-title">STRUKTUR ORGANISASI</h3>
+            <p id="display-struct-body" style="white-space: pre-wrap; margin-bottom: 20px;"></p>
+            
+            <h3 id="display-desc-title">DESKRIPSI KOMUNITAS</h3>
+            <p id="display-desc-body" style="white-space: pre-wrap;"></p>
+            
+            <button class="action-btn" id="finish-read" style="margin-top: 30px;">KONFIRMASI MEMBACA</button>
+        </div>
+        <p class="footer-tag">website by.ryneford</p>
+    </div>
+
+    <!-- Link Section -->
+    <div id="link-section" class="container hidden fade-in">
+        <h2>COSMIC PORTAL READY</h2>
+        <p style="text-align: center;">Selamat datang di lingkaran elit Astronomy Study.</p>
+        <a href="#" id="comm-link" class="join-link" target="_blank">MASUK DISCORD / WHATSAPP</a>
+        <p class="footer-tag">website by.ryneford</p>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="admin-panel" class="hidden">
+        <span class="close-admin" onclick="closeAdmin()">[ CLOSE ]</span>
+        <h2 style="text-align: left;">COMMAND CENTER</h2>
+        
+        <div class="admin-grid">
+            <div class="admin-box">
+                <h4>DATA REGISTRASI</h4>
+                <div id="user-list"></div>
+            </div>
+            <div class="admin-box">
+                <h4>KONFIGURASI TEKS</h4>
+                <label>Struktur</label>
+                <textarea id="edit-struct" rows="4"></textarea>
+                <label>Deskripsi</label>
+                <textarea id="edit-desc" rows="4"></textarea>
+                <label>Link Komunitas</label>
+                <input type="text" id="edit-link">
+                <label>Pin Admin Baru</label>
+                <input type="text" id="edit-pin">
+                <button class="action-btn" onclick="saveSettings()">UPDATE DATABASE</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        let appState = {
+            pin: "240411",
+            struct: "Direktur: Ryneford\nDivisi Riset: Orion\nDivisi Media: Nebula",
+            desc: "Astronomy Study (AS) adalah wadah bagi para antusias luar angkasa untuk mendalami fenomena kosmik melalui pendekatan sains dan data empiris.",
+            link: "https://t.me/astronomystudy",
+            users: []
+        };
+
+        // Initialize App
+        window.onload = () => {
+            initParticles();
+            
+            // Intro Logic
+            setTimeout(() => {
+                document.getElementById('intro-screen').style.transition = '2s';
+                document.getElementById('intro-screen').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('intro-screen').classList.add('hidden');
+                    document.getElementById('reg-section').classList.remove('hidden');
+                    document.getElementById('reg-section').classList.add('fade-in');
+                }, 2000);
+            }, 6000);
+
+            // Load data from localstorage if exists
+            const saved = localStorage.getItem('as_data');
+            if(saved) appState = JSON.parse(saved);
+
+            // Set Initial Values
+            document.getElementById('edit-struct').value = appState.struct;
+            document.getElementById('edit-desc').value = appState.desc;
+            document.getElementById('edit-link').value = appState.link;
+            document.getElementById('edit-pin').value = appState.pin;
+            document.getElementById('comm-link').href = appState.link;
+        };
+
+        // Form Submit
+        document.getElementById('regForm').onsubmit = (e) => {
+            e.preventDefault();
+            const user = {
+                name: document.getElementById('name').value,
+                age: document.getElementById('age').value,
+                city: document.getElementById('city').value,
+                object: document.getElementById('object').value,
+                subject: document.getElementById('subject').value,
+                goal: document.getElementById('goal').value
+            };
+            appState.users.push(user);
+            saveToStorage();
+            
+            document.getElementById('reg-section').classList.add('hidden');
+            document.getElementById('desc-section').classList.remove('hidden');
+            document.getElementById('desc-section').classList.add('fade-in');
+
+            // Setup display text
+            document.getElementById('display-struct-body').innerText = appState.struct;
+            document.getElementById('display-desc-body').innerText = appState.desc;
+            renderUsers();
+        };
+
+        document.getElementById('finish-read').onclick = () => {
+            document.getElementById('desc-section').classList.add('hidden');
+            document.getElementById('link-section').classList.remove('hidden');
+            document.getElementById('comm-link').href = appState.link;
+        };
+
+        // Admin Functions
+        function openAdmin() {
+            const entry = prompt("Enter Security PIN:");
+            if(entry === appState.pin) {
+                document.getElementById('admin-panel').classList.remove('hidden');
+            } else {
+                alert("ACCESS DENIED");
+            }
+        }
+
+        function closeAdmin() {
+            document.getElementById('admin-panel').classList.add('hidden');
+        }
+
+        function saveSettings() {
+            appState.struct = document.getElementById('edit-struct').value;
+            appState.desc = document.getElementById('edit-desc').value;
+            appState.link = document.getElementById('edit-link').value;
+            appState.pin = document.getElementById('edit-pin').value;
+            saveToStorage();
+            alert("Database Updated");
+            location.reload();
+        }
+
+        function saveToStorage() {
+            localStorage.setItem('as_data', JSON.stringify(appState));
+        }
+
+        function renderUsers() {
+            const list = document.getElementById('user-list');
+            list.innerHTML = '';
+            appState.users.forEach(u => {
+                list.innerHTML += `<div class="user-list-item">
+                    <b>${u.name}</b> (${u.age} thn) - ${u.city}<br>
+                    <small>Fav: ${u.object} | ${u.subject}</small>
+                </div>`;
+            });
+        }
+
+        // Quantum Particles Animation
+        function initParticles() {
+            const canvas = document.getElementById('canvas-bg');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const particles = [];
+            for(let i=0; i<100; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 2,
+                    speedX: (Math.random() - 0.5) * 0.5,
+                    speedY: (Math.random() - 0.5) * 0.5
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0,0, canvas.width, canvas.height);
+                ctx.fillStyle = 'rgba(0, 212, 255, 0.5)';
+                particles.forEach(p => {
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    p.x += p.speedX;
+                    p.y += p.speedY;
+                    if(p.x > canvas.width) p.x = 0;
+                    if(p.x < 0) p.x = canvas.width;
+                    if(p.y > canvas.height) p.y = 0;
+                    if(p.y < 0) p.y = canvas.height;
+                });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        window.onresize = () => {
+            const canvas = document.getElementById('canvas-bg');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        };
+    </script>
+</body>
+</html>
